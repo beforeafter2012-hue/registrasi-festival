@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Scan panitia</title>
+<title>Scanner live · panitia</title>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--ind:#3a2ee0;--indk:#2a20b8;--lime:#c6f03a;--ink:#17153a;--mute:#5d5a80;--soft:#f2f1ff;--line:#dcdaf3;--ok:#2f7d12;--warn:#9a5b00;--bad:#b3203b}
@@ -30,8 +30,11 @@ button:disabled{opacity:.6;cursor:wait}
 
 <section id="login" style="max-width:420px;margin:8vh auto;display:grid;gap:14px;padding:0 16px">
   <h1 id="lgNama" style="font-size:30px;line-height:1.1;margin:0">Scan panitia</h1>
-  <p class="small" style="margin:0">Masukkan PIN panitia. Halaman ini hanya untuk petugas registrasi.</p>
+  <p class="small" style="margin:0">Scanner kamera live untuk meja registrasi. Buka file ini di Chrome atau Edge, masukkan PIN panitia. Kamera langsung menyala setelah masuk.</p>
   <form id="lgF" style="display:grid;gap:12px">
+    <label id="urlBox" style="display:grid;gap:6px;font-size:15px;font-weight:600">URL Web App (berakhiran /exec)
+      <input id="apiUrl" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off" inputmode="url">
+    </label>
     <input id="pin" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN panitia" aria-label="PIN panitia">
     <input id="petugas" placeholder="Nama petugas (opsional)" aria-label="Nama petugas" maxlength="40">
     <p class="err" id="lgErr" role="alert"></p>
@@ -62,9 +65,9 @@ main{padding:20px 0 48px}
 .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
 @media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
 .scanCol h2{font-size:22px;margin:0 0 10px}
-.cam{position:relative;background:#0d0b2a;border-radius:20px;overflow:hidden;aspect-ratio:1/1;display:grid;place-items:center;color:#dcd9ff;text-align:center}
-.cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.cam .frame{position:absolute;inset:15%;border:4px solid var(--lime);border-radius:18px;box-shadow:0 0 0 999px rgba(13,11,42,.38);pointer-events:none}
+.cam{min-height:300px;position:relative;background:#0d0b2a;border-radius:20px;overflow:hidden;aspect-ratio:1/1;display:grid;place-items:center;color:#dcd9ff;text-align:center}
+.cam video{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;object-fit:cover}
+.cam .frame{position:absolute;top:15%;right:15%;bottom:15%;left:15%;border:4px solid var(--lime);border-radius:18px;box-shadow:0 0 0 999px rgba(13,11,42,.38);pointer-events:none}
 .cam .line{position:absolute;left:17%;right:17%;height:3px;background:var(--lime);top:50%;animation:sc 1.8s ease-in-out infinite alternate;pointer-events:none}
 @keyframes sc{from{top:18%}to{top:82%}}
 .cam .idle{padding:20px;display:grid;gap:12px;justify-items:center;position:relative}
@@ -72,7 +75,7 @@ main{padding:20px 0 48px}
 .camBar{position:absolute;left:10px;right:10px;bottom:10px;display:flex;gap:8px;justify-content:space-between}
 .camBar button{background:rgba(13,11,42,.7);color:#fff;min-height:40px;font-size:14px}
 .tools{display:grid;gap:10px;margin-top:12px}
-.file{position:relative}.file input{position:absolute;inset:0;opacity:0;cursor:pointer;min-height:0}
+.file{position:relative}.file input{position:absolute;top:0;right:0;bottom:0;left:0;opacity:0;cursor:pointer;min-height:0}
 .manual{display:flex;gap:8px}.manual input{flex:1}
 .chk{display:flex;gap:10px;align-items:center;font-weight:600;font-size:15px}.chk input{width:22px;height:22px;min-height:0}
 .res{border-radius:20px;border:2.5px solid var(--line);padding:clamp(16px,3vw,24px);display:grid;gap:12px}
@@ -100,13 +103,13 @@ dt{color:var(--mute)}dd{margin:0;font-weight:600;overflow-wrap:anywhere}
           <div class="camBar" id="camBar" hidden><button type="button" id="flip">Ganti kamera</button><button type="button" id="camOff">Matikan</button></div>
           <div class="idle" id="idle">
             <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><rect x="7" y="7" width="4" height="4"/><rect x="13" y="7" width="4" height="4"/><rect x="7" y="13" width="4" height="4"/><path d="M13 13h4v4"/></svg>
-            <button class="lim" type="button" id="camOn" style="font-size:18px;padding:12px 22px">Buka kamera scan</button>
+            <button class="lim" type="button" id="camOn" style="font-size:18px;padding:12px 22px">Nyalakan kamera</button>
             <span class="small" style="color:#bdb9ee" id="camMsg">Arahkan QR tiket ke dalam kotak hijau. QR terbaca otomatis.</span>
           </div>
         </div>
         <div class="tools">
           <label class="chk"><input type="checkbox" id="auto"> Langsung check-in setelah QR terbaca (jika lunas &amp; tanggalnya hari ini)</label>
-          <label class="btn sec file">Kamera tidak jalan? Foto QR / unggah gambar<input id="foto" type="file" accept="image/*" capture="environment" aria-label="Foto QR"></label>
+          <label class="btn sec file">Unggah gambar / screenshot tiket<input id="foto" type="file" accept="image/*" aria-label="Unggah gambar tiket"></label>
           <form class="manual" id="mF"><input id="mId" placeholder="Ketik ID tiket" aria-label="ID peserta" autocomplete="off"><button class="sec" type="submit">Cari</button></form>
         </div>
       </div>
@@ -147,15 +150,21 @@ td button{min-height:40px;padding:6px 12px;font-size:14px}
 <script>
 {
 const $ = i => document.getElementById(i);
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const rp = n => 'Rp' + Number(n || 0).toLocaleString('id-ID');
 const jam = t => t ? new Date(t).toLocaleString('id-ID', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
 const jm = t => new Date(t).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
 const stCls = s => esc(String(s || '').split(' ')[0]);
 const call = (fn, ...args) => fetch(window.API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn, args }) })
-  .then(r => { if (!r.ok) throw new Error('Server tidak menjawab (' + r.status + ').'); return r.json(); })
+  .then(r => { if (!r.ok) throw new Error('Server tidak menjawab (' + r.status + ').'); return r.text(); })
+  .then(t => { try { return JSON.parse(t); } catch (e) {
+    throw new Error(/doPost/.test(t) ? 'Code.gs di Apps Script masih versi lama (belum ada doPost). Tempel Code.gs terbaru, lalu buat Versi baru.'
+      : /accounts\.google|ServiceLogin|signin/i.test(t) ? 'Web App meminta login Google. Ubah akses deployment menjadi "Siapa saja", lalu buat Versi baru.'
+      : 'Server membalas halaman, bukan data. Pastikan Code.gs terbaru terpasang dan sudah dibuat Versi baru.'); } })
   .then(j => { if (!j.ok) throw new Error(j.error); return j.data; });
-const apiOk = () => window.API_URL && /^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec$/.test(window.API_URL);
+const okUrl = u => /^https:\/\/script\.google\.com\/(a\/macros\/[^/]+\/s|macros\/s)\/[^/]+\/exec$/.test(u || '');
+const rapikanUrl = u => String(u || '').trim().replace(/[?#].*$/, '').replace(/\/dev$/, '/exec');
+const apiOk = () => okUrl(window.API_URL);
 const ss = { get: k => { try { return sessionStorage.getItem(k) } catch (e) { return null } }, set: (k, v) => { try { sessionStorage.setItem(k, v) } catch (e) {} }, del: k => { try { sessionStorage.removeItem(k) } catch (e) {} } };
 const ls = { get: k => { try { return localStorage.getItem(k) } catch (e) { return null } }, set: (k, v) => { try { localStorage.setItem(k, v) } catch (e) {} } };
 let PIN = '', PETUGAS = '', HARI = [], all = [], busy = false;
@@ -163,39 +172,46 @@ const today = (() => { const d = new Date(); return d.getFullYear() + '-' + Stri
 const label = t => (HARI.find(h => h.tgl === t) || {}).label || t;
 
 $('petugas').value = ls.get('petugas') || '';
-$('auto').checked = ls.get('auto') === '1';
+$('auto').checked = ls.get('auto') !== '0';
+window.API_URL = ls.get('apiUrl') || '';
+if (!okUrl(window.API_URL) && okUrl(window.API_URL_DEFAULT)) window.API_URL = window.API_URL_DEFAULT;   // dari config.js (opsional)
+$('apiUrl').value = window.API_URL;
+$('urlBox').hidden = apiOk();
 $('auto').onchange = () => ls.set('auto', $('auto').checked ? '1' : '0');
-if (!apiOk()) { $('lgErr').textContent = 'API_URL di config.js belum diatur.'; $('lgBtn').disabled = true; }
-else call('info').then(i => { $('lgNama').textContent = 'Scan panitia · ' + i.nama; document.title = 'Scan · ' + i.nama; }).catch(e => $('lgErr').textContent = 'Gagal terhubung ke server: ' + e.message);
+$('lgNama').textContent = 'Scanner live';
 
 /* ---------- login ---------- */
 async function login(pin) {
+  const u = rapikanUrl($('apiUrl').value);
+  if (u) { window.API_URL = u; $('apiUrl').value = u; }
+  if (!apiOk()) { $('urlBox').hidden = false; $('lgErr').textContent = 'Tempel URL Web App yang berakhiran /exec (dari Terapkan → Kelola deployment).'; return; }
   $('lgBtn').disabled = true; $('lgErr').textContent = '';
   try {
     const m = await call('masuk', pin);
-    PIN = pin; HARI = m.hari; PETUGAS = $('petugas').value.trim(); ss.set('pin', pin); ls.set('petugas', PETUGAS);
+    PIN = pin; HARI = m.hari; PETUGAS = $('petugas').value.trim(); ss.set('pin', pin); ls.set('petugas', PETUGAS); ls.set('apiUrl', window.API_URL); $('urlBox').hidden = true;
     $('evNama').textContent = m.nama;
     $('qd').innerHTML = '<option value="">Semua tanggal</option>' + HARI.map(h => '<option value="' + esc(h.tgl) + '">' + esc(h.label) + (h.jenis === 'undangan' ? ' (undangan)' : '') + '</option>').join('');
     if (HARI.some(h => h.tgl === today)) $('qd').value = today;
     $('login').hidden = true; $('app').hidden = false; refresh();
-    if (ls.get('camOK') === '1') startCam();
-  } catch (e) { $('lgErr').textContent = e.message; ss.del('pin'); }
-  $('lgBtn').disabled = !apiOk();
+    startCam();
+  } catch (e) { $('lgErr').textContent = /Failed to fetch|NetworkError|Load failed/i.test(e.message) ? 'Tidak bisa terhubung. Cek: internet aktif, URL Web App benar, dan akses deployment "Siapa saja".' : e.message; ss.del('pin'); if (!/PIN/.test(e.message)) $('urlBox').hidden = false; }
+  $('lgBtn').disabled = false;
 }
 $('lgF').addEventListener('submit', e => { e.preventDefault(); login($('pin').value.trim()) });
 $('out').onclick = () => { ss.del('pin'); stopCam(); location.reload() };
+$('lgNama').ondblclick = () => { $('urlBox').hidden = false; };
 if (ss.get('pin') && apiOk()) login(ss.get('pin'));
 
 /* ---------- tab ---------- */
 document.querySelectorAll('nav button[data-v]').forEach(b => b.onclick = () => {
-  document.querySelectorAll('nav button[data-v]').forEach(x => x.toggleAttribute('aria-current', x === b));
+  document.querySelectorAll('nav button[data-v]').forEach(x => (x === b ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current')));
   $('v-scan').hidden = b.dataset.v !== 'scan'; $('v-list').hidden = b.dataset.v !== 'list';
   if (b.dataset.v === 'list') { stopCam(); refresh(); }
 });
 
 /* ---------- kamera live ---------- */
 let stream = null, raf = 0, lastCode = '', lastAt = 0, facing = 'environment';
-const cv = document.createElement('canvas'), cx = cv.getContext('2d', { willReadFrequently: true });
+const cv = document.createElement('canvas'), cx = cv.getContext('2d', { willReadFrequently: true }) || cv.getContext('2d');
 async function startCam() {
   $('camMsg').textContent = 'Meminta izin kamera…';
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { $('camMsg').textContent = 'Browser ini tidak mendukung kamera live. Pakai tombol foto di bawah.'; return; }
@@ -209,7 +225,7 @@ async function startCam() {
   } catch (e) {
     ls.set('camOK', '0');
     $('camMsg').textContent = /Permission|NotAllowed/i.test(e.name + e.message)
-      ? 'Izin kamera ditolak. Izinkan kamera di pengaturan browser, lalu coba lagi.'
+      ? 'Izin kamera ditolak. Klik ikon kamera di address bar, pilih Izinkan, lalu tekan Nyalakan kamera.'
       : 'Kamera tidak bisa dibuka. Pakai tombol foto di bawah.';
   }
 }
@@ -264,8 +280,9 @@ function beep(ok) {
 const lunas = r => r.status === 'Lunas' || r.status === 'Undangan';
 const hariIni = r => r.tgl === today;
 async function handle(text) {
-  const m = String(text).toUpperCase().match(/[A-Z]{2,5}-[A-Z0-9]{6}/);
-  if (!m) { beep(false); return show({ state: 'bad', msg: 'QR ini bukan tiket event ini.' }); }
+  const t = String(text).trim(), u = t.match(/[?&]id=([A-Za-z]{2,5}-[A-Za-z0-9]{6})(?![A-Za-z0-9])/);
+  const m = u ? [u[1].toUpperCase()] : t.toUpperCase().match(/^[A-Z]{2,5}-[A-Z0-9]{6}$/);
+  if (!m) { beep(false); return show({ state: 'bad', msg: 'QR ini bukan tiket kegiatan ini.' }); }
   busy = true; show({ state: 'load' });
   try {
     let r = await call('lihat', PIN, m[0]);
@@ -337,9 +354,21 @@ function renderList() {
       '<td data-l="Hadir">' + (p.hadir ? '<span class="y">' + esc(jm(p.hadir)) + '</span>' : '<span class="n">Belum</span>') + '</td><td><button class="sec" type="button" data-id="' + esc(p.id) + '">Buka</button></td></tr>').join('') + '</tbody></table>'
     : '<div class="empty">' + (all.length ? 'Tidak ada yang cocok.' : 'Belum ada pendaftar.') + '</div>';
 }
-$('tbl').addEventListener('click', e => { const id = e.target.closest('button[data-id]')?.dataset.id; if (id) { document.querySelector('nav button[data-v=scan]').click(); handle(id); } });
+$('tbl').addEventListener('click', e => { const bt = e.target.closest('button[data-id]'), id = bt && bt.dataset.id; if (id) { document.querySelector('nav button[data-v=scan]').click(); handle(id); } });
 $('q').oninput = renderList; $('qf').onchange = renderList; $('qd').onchange = renderList; $('refresh').onclick = () => refresh();
 setInterval(() => { if (PIN && !$('v-list').hidden) refresh(true) }, 30000);
+
+/* ---------- alat scanner QR USB/Bluetooth: mengetik cepat seperti keyboard lalu Enter ---------- */
+{ let buf = '', t0 = 0;
+  addEventListener('keydown', e => {
+    if ($('app').hidden) return;
+    const el = document.activeElement;
+    if (el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) return;   // kolom ketik ID menangani sendiri
+    const now = Date.now(); if (now - t0 > 100) buf = ''; t0 = now;
+    if (e.key === 'Enter') { if (buf.length >= 8) { e.preventDefault(); handle(buf); } buf = ''; return; }
+    if (e.key.length === 1) buf += e.key;
+  }, true);
+}
 }
 </script>
 </body>
