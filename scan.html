@@ -306,7 +306,7 @@ function show({ state, r, msg, just }) {
   const wa = String(r.hp || '').replace(/\D/g, '').replace(/^0/, '62');
   box.className = 'res ' + cls;
   box.innerHTML = '<span class="badge">' + esc(badge) + '</span><h2>' + esc(r.anak) + '</h2>' +
-    '<dl><dt>Pendamping</dt><dd>' + esc(r.pend) + '</dd><dt>Tanggal</dt><dd>' + esc(r.label) + ' · ' + esc(r.jenis) + '</dd><dt>No HP</dt><dd>' + (wa.length > 9 ? '<a href="https://wa.me/' + esc(wa) + '" target="_blank" rel="noopener">' + esc(r.hp) + '</a>' : esc(r.hp || '-')) + '</dd>' +
+    '<dl><dt>Umur</dt><dd>' + (r.umur ? esc(r.umur) + ' tahun' : '-') + '</dd><dt>Pendamping</dt><dd>' + esc(r.pend) + '</dd><dt>Tanggal</dt><dd>' + esc(r.label) + ' · ' + esc(r.jenis) + '</dd><dt>No HP</dt><dd>' + (wa.length > 9 ? '<a href="https://wa.me/' + esc(wa) + '" target="_blank" rel="noopener">' + esc(r.hp) + '</a>' : esc(r.hp || '-')) + '</dd>' +
     '<dt>Alamat</dt><dd>' + esc(r.alamat || '-') + '</dd><dt>ID</dt><dd>' + esc(r.id) + '</dd><dt>Daftar</dt><dd>' + esc(jam(r.daftar)) + '</dd></dl>' +
     (r.status !== 'Undangan' ? '<div class="payBox"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center"><span><span class="st ' + stCls(r.status) + '">' + esc(r.status) + '</span> <b>' + esc(rp(r.total)) + '</b></span>' +
       (r.bukti ? '<button class="sec" type="button" id="lb">Lihat bukti transfer</button>' : '<span class="small">Belum ada bukti</span>') + '</div>' +
@@ -349,7 +349,7 @@ function renderList() {
   const rs = day.filter(p => ok(p) && (!q || [p.anak, p.pend, p.id, p.hp, p.alamat].join(' ').toLowerCase().includes(q)))
     .sort((a, b) => (b.hadir || 0) - (a.hadir || 0) || String(a.anak).localeCompare(b.anak));
   $('tbl').innerHTML = rs.length ? '<table><thead><tr><th>Anak</th><th>Pendamping</th><th>Tanggal</th><th>Bayar</th><th>Hadir</th><th></th></tr></thead><tbody>' +
-    rs.map(p => '<tr><td data-l="Anak"><b>' + esc(p.anak) + '</b><div class="small">' + esc(p.id) + '</div></td><td data-l="Pendamping">' + esc(p.pend) + '</td><td data-l="Tanggal">' + esc(String(p.label).replace(/ 2026$/, '')) + '</td>' +
+    rs.map(p => '<tr><td data-l="Anak"><b>' + esc(p.anak) + '</b>' + (p.umur ? ' <span class="small">' + esc(p.umur) + ' th</span>' : '') + '<div class="small">' + esc(p.id) + '</div></td><td data-l="Pendamping">' + esc(p.pend) + '</td><td data-l="Tanggal">' + esc(String(p.label).replace(/ 2026$/, '')) + '</td>' +
       '<td data-l="Bayar"><span class="st ' + stCls(p.status) + '">' + esc(p.status) + '</span></td>' +
       '<td data-l="Hadir">' + (p.hadir ? '<span class="y">' + esc(jm(p.hadir)) + '</span>' : '<span class="n">Belum</span>') + '</td><td><button class="sec" type="button" data-id="' + esc(p.id) + '">Buka</button></td></tr>').join('') + '</tbody></table>'
     : '<div class="empty">' + (all.length ? 'Tidak ada yang cocok.' : 'Belum ada pendaftar.') + '</div>';
