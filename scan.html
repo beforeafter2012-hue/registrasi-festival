@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Scan panitia</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ind:#3a2ee0;--indk:#2a20b8;--lime:#c6f03a;--ink:#17153a;--mute:#5d5a80;--soft:#f2f1ff;--line:#dcdaf3;--ok:#2f7d12;--warn:#9a5b00;--bad:#b3203b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.55 "Plus Jakarta Sans",system-ui,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding-left:clamp(14px,4vw,28px);padding-right:clamp(14px,4vw,28px)}
+input,select,button{font:inherit;font-size:16px}
+input,select{width:100%;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:#fff;color:var(--ink);min-height:48px}
+input:focus{border-color:var(--ind);outline:none}
+:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+button,.btn{cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:10px 16px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.pri{background:var(--ind);color:#fff}.pri:hover{background:var(--indk)}
+.lim{background:var(--lime);color:var(--ink)}
+.sec{background:var(--soft);color:var(--ink);border:1.5px solid var(--line)}
+.okb{background:var(--ok);color:#fff}.badb{background:#fff;color:var(--bad);border:1.5px solid var(--bad)}
+button:disabled{opacity:.6;cursor:wait}
+.small{font-size:14px;color:var(--mute)}
+[hidden]{display:none!important}
+.err{color:var(--bad);min-height:1.2em;margin:0}
+</style>
+</head>
+<body>
+
+<section id="login" style="max-width:420px;margin:8vh auto;display:grid;gap:14px;padding:0 16px">
+  <h1 id="lgNama" style="font-size:30px;line-height:1.1;margin:0">Scan panitia</h1>
+  <p class="small" style="margin:0">Masukkan PIN panitia. Halaman ini hanya untuk petugas registrasi.</p>
+  <form id="lgF" style="display:grid;gap:12px">
+    <input id="pin" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN panitia" aria-label="PIN panitia">
+    <input id="petugas" placeholder="Nama petugas (opsional)" aria-label="Nama petugas" maxlength="40">
+    <p class="err" id="lgErr" role="alert"></p>
+    <button class="pri" type="submit" id="lgBtn">Masuk</button>
+  </form>
+</section>
+
+<div id="app" hidden>
+<style>
+header{background:var(--ind);color:#fff;padding:16px 0 0}
+.top{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:space-between;align-items:center}
+header h1{font-size:clamp(20px,3.5vw,28px);margin:0;line-height:1.1}
+.stat{display:flex;gap:16px;color:#dcd9ff;font-size:13px}.stat b{color:#fff;font-size:22px;display:block;line-height:1}
+nav{display:flex;gap:6px;padding:12px 0;flex-wrap:wrap}
+nav button{background:rgba(255,255,255,.12);color:#fff}
+nav button[aria-current]{background:var(--lime);color:var(--ink)}
+main{padding:20px 0 48px}
+</style>
+<header>
+  <div class="wrap top">
+    <h1 id="evNama"></h1>
+    <div class="stat"><div><b id="sD" style="font-size:15px">Semua</b>tanggal</div><div><b id="sT">–</b>terdaftar</div><div><b id="sH">–</b>hadir</div><div id="sWrap"><b id="sW">–</b>cek bayar</div></div>
+  </div>
+  <nav class="wrap"><button type="button" data-v="scan" aria-current="page">Scan</button><button type="button" data-v="list">Daftar peserta</button><button type="button" id="out" style="margin-left:auto">Keluar</button></nav>
+</header>
+
+<style>
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+.scanCol h2{font-size:22px;margin:0 0 10px}
+.cam{position:relative;background:#0d0b2a;border-radius:20px;overflow:hidden;aspect-ratio:1/1;display:grid;place-items:center;color:#dcd9ff;text-align:center}
+.cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cam .frame{position:absolute;inset:15%;border:4px solid var(--lime);border-radius:18px;box-shadow:0 0 0 999px rgba(13,11,42,.38);pointer-events:none}
+.cam .line{position:absolute;left:17%;right:17%;height:3px;background:var(--lime);top:50%;animation:sc 1.8s ease-in-out infinite alternate;pointer-events:none}
+@keyframes sc{from{top:18%}to{top:82%}}
+.cam .idle{padding:20px;display:grid;gap:12px;justify-items:center;position:relative}
+.cam .idle svg{opacity:.9}
+.camBar{position:absolute;left:10px;right:10px;bottom:10px;display:flex;gap:8px;justify-content:space-between}
+.camBar button{background:rgba(13,11,42,.7);color:#fff;min-height:40px;font-size:14px}
+.tools{display:grid;gap:10px;margin-top:12px}
+.file{position:relative}.file input{position:absolute;inset:0;opacity:0;cursor:pointer;min-height:0}
+.manual{display:flex;gap:8px}.manual input{flex:1}
+.chk{display:flex;gap:10px;align-items:center;font-weight:600;font-size:15px}.chk input{width:22px;height:22px;min-height:0}
+.res{border-radius:20px;border:2.5px solid var(--line);padding:clamp(16px,3vw,24px);display:grid;gap:12px}
+.res.ok{border-color:var(--ok);background:#f3fbe9}.res.warn{border-color:var(--warn);background:#fff7e8}.res.bad{border-color:var(--bad);background:#fff0f3}
+.badge{font-weight:800;font-size:19px}
+.ok .badge{color:var(--ok)}.warn .badge{color:var(--warn)}.bad .badge{color:var(--bad)}
+.res h2{font-size:clamp(26px,4vw,36px);line-height:1.08;margin:0}
+dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 14px;margin:0}
+dt{color:var(--mute)}dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.payBox{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:10px}
+.payBox img{width:100%;max-height:420px;object-fit:contain;border-radius:10px;background:var(--soft)}
+.st{display:inline-block;font-weight:800;border-radius:99px;padding:3px 10px;font-size:14px}
+.st.Lunas,.st.Undangan{background:#e5f6d3;color:var(--ok)}.st.Menunggu{background:#fff1d6;color:var(--warn)}.st.Ditolak,.st.Belum{background:#ffe3e8;color:var(--bad)}
+.empty{color:var(--mute);text-align:center;padding:36px 10px;border:2px dashed var(--line);border-radius:20px}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+</style>
+<main class="wrap">
+  <section id="v-scan">
+    <div class="grid">
+      <div class="scanCol">
+        <h2>Scan QR dengan kamera</h2>
+        <div class="cam" id="cam">
+          <video id="vid" playsinline muted hidden></video>
+          <div class="frame" id="frame" hidden></div><div class="line" id="sline" hidden></div>
+          <div class="camBar" id="camBar" hidden><button type="button" id="flip">Ganti kamera</button><button type="button" id="camOff">Matikan</button></div>
+          <div class="idle" id="idle">
+            <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><rect x="7" y="7" width="4" height="4"/><rect x="13" y="7" width="4" height="4"/><rect x="7" y="13" width="4" height="4"/><path d="M13 13h4v4"/></svg>
+            <button class="lim" type="button" id="camOn" style="font-size:18px;padding:12px 22px">Buka kamera scan</button>
+            <span class="small" style="color:#bdb9ee" id="camMsg">Arahkan QR tiket ke dalam kotak hijau. QR terbaca otomatis.</span>
+          </div>
+        </div>
+        <div class="tools">
+          <label class="chk"><input type="checkbox" id="auto"> Langsung check-in setelah QR terbaca (jika lunas &amp; tanggalnya hari ini)</label>
+          <label class="btn sec file">Kamera tidak jalan? Foto QR / unggah gambar<input id="foto" type="file" accept="image/*" capture="environment" aria-label="Foto QR"></label>
+          <form class="manual" id="mF"><input id="mId" placeholder="Ketik ID tiket" aria-label="ID peserta" autocomplete="off"><button class="sec" type="submit">Cari</button></form>
+        </div>
+      </div>
+      <div>
+        <div id="res" class="empty">Hasil scan tampil di sini.</div>
+        <ol class="small" id="log" style="padding-left:20px"></ol>
+      </div>
+    </div>
+  </section>
+
+<style>
+.bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin:4px 0 16px}.bar i{display:block;height:100%;background:var(--lime)}
+.ltools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.ltools input{flex:1 1 220px}.ltools select{width:auto}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:13px;color:var(--mute);padding:8px;border-bottom:2px solid var(--line)}
+td{padding:10px 8px;border-bottom:1px solid var(--line)}
+.y{color:var(--ok);font-weight:700}.n{color:var(--mute)}
+td button{min-height:40px;padding:6px 12px;font-size:14px}
+@media(max-width:600px){thead{display:none}tr{display:grid;padding:8px 0;border-bottom:1px solid var(--line)}td{border:0;padding:2px 0}td::before{content:attr(data-l);color:var(--mute);font-size:13px;display:inline-block;width:6.5em}}
+</style>
+  <section id="v-list" hidden>
+    <div class="bar"><i id="bar" style="width:0"></i></div>
+    <div class="ltools">
+      <input id="q" type="search" placeholder="Cari nama anak, pendamping, ID, HP" aria-label="Cari">
+      <select id="qd" aria-label="Tanggal"><option value="">Semua tanggal</option></select>
+      <select id="qf" aria-label="Saring">
+        <option value="">Semua</option><option value="tunggu">Perlu cek bayar</option><option value="lunas">Lunas</option><option value="y">Sudah hadir</option><option value="n">Belum hadir</option>
+      </select>
+      <button class="sec" type="button" id="refresh">Muat ulang</button>
+    </div>
+    <div id="tbl"><div class="empty">Memuat…</div></div>
+  </section>
+</main>
+</div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<script>
+{
+const $ = i => document.getElementById(i);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const rp = n => 'Rp' + Number(n || 0).toLocaleString('id-ID');
+const jam = t => t ? new Date(t).toLocaleString('id-ID', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+const jm = t => new Date(t).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+const stCls = s => esc(String(s || '').split(' ')[0]);
+const call = (fn, ...args) => fetch(window.API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn, args }) })
+  .then(r => { if (!r.ok) throw new Error('Server tidak menjawab (' + r.status + ').'); return r.json(); })
+  .then(j => { if (!j.ok) throw new Error(j.error); return j.data; });
+const apiOk = () => window.API_URL && /^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec$/.test(window.API_URL);
+const ss = { get: k => { try { return sessionStorage.getItem(k) } catch (e) { return null } }, set: (k, v) => { try { sessionStorage.setItem(k, v) } catch (e) {} }, del: k => { try { sessionStorage.removeItem(k) } catch (e) {} } };
+const ls = { get: k => { try { return localStorage.getItem(k) } catch (e) { return null } }, set: (k, v) => { try { localStorage.setItem(k, v) } catch (e) {} } };
+let PIN = '', PETUGAS = '', HARI = [], all = [], busy = false;
+const today = (() => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); })();
+const label = t => (HARI.find(h => h.tgl === t) || {}).label || t;
+
+$('petugas').value = ls.get('petugas') || '';
+$('auto').checked = ls.get('auto') === '1';
+$('auto').onchange = () => ls.set('auto', $('auto').checked ? '1' : '0');
+if (!apiOk()) { $('lgErr').textContent = 'API_URL di config.js belum diatur.'; $('lgBtn').disabled = true; }
+else call('info').then(i => { $('lgNama').textContent = 'Scan panitia · ' + i.nama; document.title = 'Scan · ' + i.nama; }).catch(e => $('lgErr').textContent = 'Gagal terhubung ke server: ' + e.message);
+
+/* ---------- login ---------- */
+async function login(pin) {
+  $('lgBtn').disabled = true; $('lgErr').textContent = '';
+  try {
+    const m = await call('masuk', pin);
+    PIN = pin; HARI = m.hari; PETUGAS = $('petugas').value.trim(); ss.set('pin', pin); ls.set('petugas', PETUGAS);
+    $('evNama').textContent = m.nama;
+    $('qd').innerHTML = '<option value="">Semua tanggal</option>' + HARI.map(h => '<option value="' + esc(h.tgl) + '">' + esc(h.label) + (h.jenis === 'undangan' ? ' (undangan)' : '') + '</option>').join('');
+    if (HARI.some(h => h.tgl === today)) $('qd').value = today;
+    $('login').hidden = true; $('app').hidden = false; refresh();
+    if (ls.get('camOK') === '1') startCam();
+  } catch (e) { $('lgErr').textContent = e.message; ss.del('pin'); }
+  $('lgBtn').disabled = !apiOk();
+}
+$('lgF').addEventListener('submit', e => { e.preventDefault(); login($('pin').value.trim()) });
+$('out').onclick = () => { ss.del('pin'); stopCam(); location.reload() };
+if (ss.get('pin') && apiOk()) login(ss.get('pin'));
+
+/* ---------- tab ---------- */
+document.querySelectorAll('nav button[data-v]').forEach(b => b.onclick = () => {
+  document.querySelectorAll('nav button[data-v]').forEach(x => x.toggleAttribute('aria-current', x === b));
+  $('v-scan').hidden = b.dataset.v !== 'scan'; $('v-list').hidden = b.dataset.v !== 'list';
+  if (b.dataset.v === 'list') { stopCam(); refresh(); }
+});
+
+/* ---------- kamera live ---------- */
+let stream = null, raf = 0, lastCode = '', lastAt = 0, facing = 'environment';
+const cv = document.createElement('canvas'), cx = cv.getContext('2d', { willReadFrequently: true });
+async function startCam() {
+  $('camMsg').textContent = 'Meminta izin kamera…';
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { $('camMsg').textContent = 'Browser ini tidak mendukung kamera live. Pakai tombol foto di bawah.'; return; }
+  try {
+    stopCam(true);
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing, width: { ideal: 1280 }, height: { ideal: 1280 } }, audio: false });
+    const v = $('vid'); v.srcObject = stream; await v.play();
+    v.hidden = false; $('frame').hidden = false; $('sline').hidden = false; $('camBar').hidden = false; $('idle').hidden = true;
+    ls.set('camOK', '1');
+    loop();
+  } catch (e) {
+    ls.set('camOK', '0');
+    $('camMsg').textContent = /Permission|NotAllowed/i.test(e.name + e.message)
+      ? 'Izin kamera ditolak. Izinkan kamera di pengaturan browser, lalu coba lagi.'
+      : 'Kamera tidak bisa dibuka. Pakai tombol foto di bawah.';
+  }
+}
+function stopCam(keep) {
+  cancelAnimationFrame(raf); if (stream) stream.getTracks().forEach(t => t.stop()); stream = null;
+  if (keep) return;
+  $('vid').hidden = true; $('frame').hidden = true; $('sline').hidden = true; $('camBar').hidden = true; $('idle').hidden = false;
+  $('camMsg').textContent = 'Arahkan QR tiket ke dalam kotak hijau. QR terbaca otomatis.';
+}
+function loop() {
+  const v = $('vid');
+  if (!stream) return;
+  if (v.readyState >= 2 && !busy) {
+    const s = Math.min(1, 720 / Math.max(v.videoWidth, v.videoHeight));
+    cv.width = v.videoWidth * s | 0; cv.height = v.videoHeight * s | 0;
+    cx.drawImage(v, 0, 0, cv.width, cv.height);
+    const r = jsQR(cx.getImageData(0, 0, cv.width, cv.height).data, cv.width, cv.height, { inversionAttempts: 'dontInvert' });
+    if (r && r.data && !(r.data === lastCode && Date.now() - lastAt < 4000)) { lastCode = r.data; lastAt = Date.now(); handle(r.data); }
+  }
+  raf = requestAnimationFrame(loop);
+}
+$('camOn').onclick = startCam;
+$('camOff').onclick = () => { stopCam(); ls.set('camOK', '0'); };
+$('flip').onclick = () => { facing = facing === 'environment' ? 'user' : 'environment'; startCam(); };
+
+/* ---------- foto / unggah ---------- */
+$('foto').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  show({ state: 'load' });
+  try {
+    const url = URL.createObjectURL(f), img = new Image();
+    await new Promise((ok, no) => { img.onload = ok; img.onerror = no; img.src = url });
+    let code = null;
+    for (const max of [1400, 900, 600]) {
+      const s = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+      cv.width = img.naturalWidth * s | 0; cv.height = img.naturalHeight * s | 0;
+      cx.drawImage(img, 0, 0, cv.width, cv.height);
+      const r = jsQR(cx.getImageData(0, 0, cv.width, cv.height).data, cv.width, cv.height, { inversionAttempts: 'attemptBoth' });
+      if (r) { code = r.data; break; }
+    }
+    URL.revokeObjectURL(url);
+    code ? handle(code) : show({ state: 'bad', msg: 'QR tidak terbaca. Foto lebih dekat, terang, dan tidak buram.' });
+  } catch (er) { show({ state: 'bad', msg: 'Gambar tidak bisa dibuka.' }) }
+};
+$('mF').addEventListener('submit', e => { e.preventDefault(); const v = $('mId').value.trim(); if (v) handle(v); $('mId').value = '' });
+
+/* ---------- proses hasil ---------- */
+function beep(ok) {
+  try { const a = new (window.AudioContext || window.webkitAudioContext)(), o = a.createOscillator(), g = a.createGain(); o.frequency.value = ok ? 880 : 220; g.gain.value = .12; o.connect(g); g.connect(a.destination); o.start(); o.stop(a.currentTime + (ok ? .12 : .3)); } catch (e) {}
+  try { navigator.vibrate && navigator.vibrate(ok ? 80 : [60, 60, 60]) } catch (e) {}
+}
+const lunas = r => r.status === 'Lunas' || r.status === 'Undangan';
+const hariIni = r => r.tgl === today;
+async function handle(text) {
+  const m = String(text).toUpperCase().match(/[A-Z]{2,5}-[A-Z0-9]{6}/);
+  if (!m) { beep(false); return show({ state: 'bad', msg: 'QR ini bukan tiket event ini.' }); }
+  busy = true; show({ state: 'load' });
+  try {
+    let r = await call('lihat', PIN, m[0]);
+    if (!r) { beep(false); return show({ state: 'bad', msg: 'ID ' + m[0] + ' tidak terdaftar.' }); }
+    if (!r.hadir && lunas(r) && hariIni(r) && $('auto').checked) { r = await call('checkin', PIN, r.id, PETUGAS); log(r); beep(true); return show({ r, just: true }); }
+    beep(!r.hadir && lunas(r) && hariIni(r)); show({ r });
+  } catch (e) { beep(false); show({ state: 'bad', msg: e.message }); if (/PIN/.test(e.message)) { ss.del('pin'); setTimeout(() => location.reload(), 1500); } }
+  finally { busy = false; }
+}
+function show({ state, r, msg, just }) {
+  const box = $('res');
+  if (state === 'load') { box.className = 'empty'; box.textContent = 'Memeriksa…'; return; }
+  if (state === 'bad') { box.className = 'res bad'; box.innerHTML = '<span class="badge">✕ Tidak valid</span><p style="margin:0">' + esc(msg) + '</p>'; return; }
+  const paid = lunas(r), tglOk = hariIni(r);
+  const cls = just ? 'ok' : r.hadir ? 'warn' : paid && tglOk ? 'ok' : 'warn';
+  const badge = just ? '✓ Check-in berhasil · ' + jm(r.hadir)
+    : r.hadir ? '! Sudah check-in ' + jam(r.hadir) + (r.petugas ? ' oleh ' + r.petugas : '')
+    : !paid ? '! Pembayaran belum lunas'
+    : !tglOk ? '! Tiket untuk ' + r.label + ', bukan hari ini'
+    : '✓ Tiket valid · belum check-in';
+  const wa = String(r.hp || '').replace(/\D/g, '').replace(/^0/, '62');
+  box.className = 'res ' + cls;
+  box.innerHTML = '<span class="badge">' + esc(badge) + '</span><h2>' + esc(r.anak) + '</h2>' +
+    '<dl><dt>Pendamping</dt><dd>' + esc(r.pend) + '</dd><dt>Tanggal</dt><dd>' + esc(r.label) + ' · ' + esc(r.jenis) + '</dd><dt>No HP</dt><dd>' + (wa.length > 9 ? '<a href="https://wa.me/' + esc(wa) + '" target="_blank" rel="noopener">' + esc(r.hp) + '</a>' : esc(r.hp || '-')) + '</dd>' +
+    '<dt>Alamat</dt><dd>' + esc(r.alamat || '-') + '</dd><dt>ID</dt><dd>' + esc(r.id) + '</dd><dt>Daftar</dt><dd>' + esc(jam(r.daftar)) + '</dd></dl>' +
+    (r.status !== 'Undangan' ? '<div class="payBox"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center"><span><span class="st ' + stCls(r.status) + '">' + esc(r.status) + '</span> <b>' + esc(rp(r.total)) + '</b></span>' +
+      (r.bukti ? '<button class="sec" type="button" id="lb">Lihat bukti transfer</button>' : '<span class="small">Belum ada bukti</span>') + '</div>' +
+      '<div id="bkt"></div>' + (r.verif ? '<div class="small">Diverifikasi: ' + esc(r.verif) + '</div>' : '') +
+      (!paid ? '<div class="acts">' + (r.bukti ? '<button class="okb" type="button" id="vOk">Verifikasi lunas</button>' : '') + '<button class="badb" type="button" id="vNo">' + (r.bukti ? 'Tolak bukti' : 'Tandai belum bayar') + '</button></div>' : '') + '</div>' : '') +
+    '<div class="acts">' +
+      (r.hadir ? '<button class="sec" id="undo" type="button">Batalkan check-in</button>'
+        : paid ? '<button class="pri" id="ci" type="button">Tandai hadir (check-in)</button>'
+        : '<button class="pri" id="vci" type="button">Bayar di tempat / lunas &amp; check-in</button>') +
+    '</div>';
+  const b = id => $(id);
+  const run = async (btn, fn) => { btn.disabled = true; try { await fn() } catch (e) { show({ state: 'bad', msg: e.message }) } };
+  if (b('lb')) b('lb').onclick = () => run(b('lb'), async () => {
+    const d = await call('lihatBukti', PIN, r.id); b('lb').hidden = true;
+    if (!d) return b('bkt').textContent = 'File bukti tidak ditemukan di Drive.';
+    if (/^image\//.test(d.type)) { const im = new Image(); im.alt = 'Bukti transfer ' + r.anak; im.src = 'data:' + d.type + ';base64,' + d.data; b('bkt').appendChild(im); }
+    else { const bin = atob(d.data), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([u], { type: d.type })); a.target = '_blank'; a.className = 'btn sec'; a.textContent = 'Buka PDF bukti transfer'; b('bkt').appendChild(a); }
+  });
+  if (b('vOk')) b('vOk').onclick = () => run(b('vOk'), async () => { const n = await call('verifikasi', PIN, r.id, true, PETUGAS); show({ r: n }); refresh(true); });
+  if (b('vNo')) b('vNo').onclick = () => run(b('vNo'), async () => { const n = await call('verifikasi', PIN, r.id, false, PETUGAS); show({ r: n }); refresh(true); });
+  if (b('vci')) b('vci').onclick = () => run(b('vci'), async () => { await call('verifikasi', PIN, r.id, true, PETUGAS); const n = await call('checkin', PIN, r.id, PETUGAS); log(n); show({ r: n, just: !n.sudah }); });
+  if (b('ci')) b('ci').onclick = () => run(b('ci'), async () => { const n = await call('checkin', PIN, r.id, PETUGAS); if (n.perluBayar) return show({ r: n }); if (!n.sudah) log(n); show({ r: n, just: !n.sudah }); });
+  if (b('undo')) b('undo').onclick = () => run(b('undo'), async () => { const n = await call('batalCheckin', PIN, r.id); show({ r: n }); refresh(true); });
+}
+function log(r) { const li = document.createElement('li'); li.textContent = jm(r.hadir) + ' · ' + r.anak + ' (' + r.id + ')'; $('log').prepend(li); refresh(true); }
+
+/* ---------- daftar peserta ---------- */
+async function refresh(quiet) {
+  try { all = await call('semuaPeserta', PIN); } catch (e) { if (!quiet) $('tbl').innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; return; }
+  renderList();
+}
+function renderList() {
+  const q = $('q').value.trim().toLowerCase(), f = $('qf').value, d = $('qd').value;
+  const day = all.filter(p => !d || p.tgl === d), h = day.filter(p => p.hadir).length;
+  $('sD').textContent = d ? (label(d).split(',')[1] || label(d)).replace(/ 2026$/, '') : 'Semua'; $('sT').textContent = day.length; $('sH').textContent = h;
+  $('sW').textContent = day.filter(p => p.status === 'Menunggu verifikasi').length;
+  $('bar').style.width = (day.length ? h / day.length * 100 : 0) + '%';
+  const ok = p => !f || (f === 'y' && p.hadir) || (f === 'n' && !p.hadir) || (f === 'tunggu' && p.status === 'Menunggu verifikasi') || (f === 'lunas' && p.status === 'Lunas');
+  const rs = day.filter(p => ok(p) && (!q || [p.anak, p.pend, p.id, p.hp, p.alamat].join(' ').toLowerCase().includes(q)))
+    .sort((a, b) => (b.hadir || 0) - (a.hadir || 0) || String(a.anak).localeCompare(b.anak));
+  $('tbl').innerHTML = rs.length ? '<table><thead><tr><th>Anak</th><th>Pendamping</th><th>Tanggal</th><th>Bayar</th><th>Hadir</th><th></th></tr></thead><tbody>' +
+    rs.map(p => '<tr><td data-l="Anak"><b>' + esc(p.anak) + '</b><div class="small">' + esc(p.id) + '</div></td><td data-l="Pendamping">' + esc(p.pend) + '</td><td data-l="Tanggal">' + esc(String(p.label).replace(/ 2026$/, '')) + '</td>' +
+      '<td data-l="Bayar"><span class="st ' + stCls(p.status) + '">' + esc(p.status) + '</span></td>' +
+      '<td data-l="Hadir">' + (p.hadir ? '<span class="y">' + esc(jm(p.hadir)) + '</span>' : '<span class="n">Belum</span>') + '</td><td><button class="sec" type="button" data-id="' + esc(p.id) + '">Buka</button></td></tr>').join('') + '</tbody></table>'
+    : '<div class="empty">' + (all.length ? 'Tidak ada yang cocok.' : 'Belum ada pendaftar.') + '</div>';
+}
+$('tbl').addEventListener('click', e => { const id = e.target.closest('button[data-id]')?.dataset.id; if (id) { document.querySelector('nav button[data-v=scan]').click(); handle(id); } });
+$('q').oninput = renderList; $('qf').onchange = renderList; $('qd').onchange = renderList; $('refresh').onclick = () => refresh();
+setInterval(() => { if (PIN && !$('v-list').hidden) refresh(true) }, 30000);
+}
+</script>
+</body>
+</html>
