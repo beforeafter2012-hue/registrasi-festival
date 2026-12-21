@@ -56,7 +56,7 @@ main{padding:20px 0 48px}
 <header>
   <div class="wrap top">
     <h1 id="evNama"></h1>
-    <div class="stat"><div><b id="sD" style="font-size:15px">Semua</b>tanggal</div><div><b id="sT">–</b>terdaftar</div><div><b id="sH">–</b>hadir</div><div id="sWrap"><b id="sW">–</b>cek bayar</div></div>
+    <div class="stat"><div><b id="sD" style="font-size:15px">Semua</b>tanggal</div><div><b id="sT">–</b>anak terdaftar</div><div><b id="sH">–</b>anak hadir</div><div id="sWrap"><b id="sW">–</b>belum bayar</div></div>
   </div>
   <nav class="wrap"><button type="button" data-v="scan" aria-current="page">Scan</button><button type="button" data-v="list">Daftar peserta</button><button type="button" id="out" style="margin-left:auto">Keluar</button></nav>
 </header>
@@ -88,7 +88,7 @@ dt{color:var(--mute)}dd{margin:0;font-weight:600;overflow-wrap:anywhere}
 .payBox{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:10px}
 .payBox img{width:100%;max-height:420px;object-fit:contain;border-radius:10px;background:var(--soft)}
 .st{display:inline-block;font-weight:800;border-radius:99px;padding:3px 10px;font-size:14px}
-.st.Lunas,.st.Undangan{background:#e5f6d3;color:var(--ok)}.st.Menunggu{background:#fff1d6;color:var(--warn)}.st.Ditolak,.st.Belum{background:#ffe3e8;color:var(--bad)}
+.st.Lunas,.st.Undangan{background:#e5f6d3;color:var(--ok)}.st.Menunggu{background:#fff1d6;color:var(--warn)}.st.Belum{background:#fff1d6;color:var(--warn)}
 .empty{color:var(--mute);text-align:center;padding:36px 10px;border:2px dashed var(--line);border-radius:20px}
 .acts{display:flex;flex-wrap:wrap;gap:8px}
 </style>
@@ -108,7 +108,7 @@ dt{color:var(--mute)}dd{margin:0;font-weight:600;overflow-wrap:anywhere}
           </div>
         </div>
         <div class="tools">
-          <label class="chk"><input type="checkbox" id="auto"> Langsung check-in setelah QR terbaca (jika lunas &amp; tanggalnya hari ini)</label>
+          <label class="chk"><input type="checkbox" id="auto"> Langsung check-in setelah QR terbaca (jika lunas/undangan &amp; tanggalnya hari ini)</label>
           <label class="btn sec file">Unggah gambar / screenshot tiket<input id="foto" type="file" accept="image/*" aria-label="Unggah gambar tiket"></label>
           <form class="manual" id="mF"><input id="mId" placeholder="Ketik ID tiket" aria-label="ID peserta" autocomplete="off"><button class="sec" type="submit">Cari</button></form>
         </div>
@@ -133,10 +133,10 @@ td button{min-height:40px;padding:6px 12px;font-size:14px}
   <section id="v-list" hidden>
     <div class="bar"><i id="bar" style="width:0"></i></div>
     <div class="ltools">
-      <input id="q" type="search" placeholder="Cari nama anak, pendamping, ID, HP" aria-label="Cari">
+      <input id="q" type="search" placeholder="Cari nama anak, ayah, ibu, ID, HP" aria-label="Cari">
       <select id="qd" aria-label="Tanggal"><option value="">Semua tanggal</option></select>
       <select id="qf" aria-label="Saring">
-        <option value="">Semua</option><option value="tunggu">Perlu cek bayar</option><option value="lunas">Lunas</option><option value="y">Sudah hadir</option><option value="n">Belum hadir</option>
+        <option value="">Semua</option><option value="tunggu">Belum bayar</option><option value="lunas">Lunas</option><option value="y">Sudah hadir</option><option value="n">Belum hadir</option>
       </select>
       <button class="sec" type="button" id="refresh">Muat ulang</button>
     </div>
@@ -300,39 +300,34 @@ function show({ state, r, msg, just }) {
   const cls = just ? 'ok' : r.hadir ? 'warn' : paid && tglOk ? 'ok' : 'warn';
   const badge = just ? '✓ Check-in berhasil · ' + jm(r.hadir)
     : r.hadir ? '! Sudah check-in ' + jam(r.hadir) + (r.petugas ? ' oleh ' + r.petugas : '')
-    : !paid ? '! Pembayaran belum lunas'
+    : !paid ? '! Belum bayar'
     : !tglOk ? '! Tiket untuk ' + r.label + ', bukan hari ini'
     : '✓ Tiket valid · belum check-in';
   const wa = String(r.hp || '').replace(/\D/g, '').replace(/^0/, '62');
+  const kids = (r.anak || []).map(k => esc(k.nama) + (k.umur ? ' <span class="small" style="font-weight:600">' + esc(k.umur) + ' th</span>' : '')).join('<br>');
   box.className = 'res ' + cls;
-  box.innerHTML = '<span class="badge">' + esc(badge) + '</span><h2>' + esc(r.anak) + '</h2>' +
-    '<dl><dt>Umur</dt><dd>' + (r.umur ? esc(r.umur) + ' tahun' : '-') + '</dd><dt>Pendamping</dt><dd>' + esc(r.pend) + '</dd><dt>Tanggal</dt><dd>' + esc(r.label) + ' · ' + esc(r.jenis) + '</dd><dt>No HP</dt><dd>' + (wa.length > 9 ? '<a href="https://wa.me/' + esc(wa) + '" target="_blank" rel="noopener">' + esc(r.hp) + '</a>' : esc(r.hp || '-')) + '</dd>' +
+  box.innerHTML = '<span class="badge">' + esc(badge) + '</span><h2>' + kids + '</h2>' +
+    '<dl><dt>Jumlah anak</dt><dd>' + esc(r.jumlah) + ' anak</dd><dt>Ayah</dt><dd>' + esc(r.ayah || '-') + '</dd><dt>Ibu</dt><dd>' + esc(r.ibu || '-') + '</dd>' +
+    '<dt>Tanggal</dt><dd>' + esc(r.label) + ' · ' + esc(r.jenis) + '</dd><dt>No HP</dt><dd>' + (wa.length > 9 ? '<a href="https://wa.me/' + esc(wa) + '" target="_blank" rel="noopener">' + esc(r.hp) + '</a>' : esc(r.hp || '-')) + '</dd>' +
     '<dt>Alamat</dt><dd>' + esc(r.alamat || '-') + '</dd><dt>ID</dt><dd>' + esc(r.id) + '</dd><dt>Daftar</dt><dd>' + esc(jam(r.daftar)) + '</dd></dl>' +
-    (r.status !== 'Undangan' ? '<div class="payBox"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center"><span><span class="st ' + stCls(r.status) + '">' + esc(r.status) + '</span> <b>' + esc(rp(r.total)) + '</b></span>' +
-      (r.bukti ? '<button class="sec" type="button" id="lb">Lihat bukti transfer</button>' : '<span class="small">Belum ada bukti</span>') + '</div>' +
-      '<div id="bkt"></div>' + (r.verif ? '<div class="small">Diverifikasi: ' + esc(r.verif) + '</div>' : '') +
-      (!paid ? '<div class="acts">' + (r.bukti ? '<button class="okb" type="button" id="vOk">Verifikasi lunas</button>' : '') + '<button class="badb" type="button" id="vNo">' + (r.bukti ? 'Tolak bukti' : 'Tandai belum bayar') + '</button></div>' : '') + '</div>' : '') +
+    (r.status !== 'Undangan' ? '<div class="payBox"><div><span class="st ' + stCls(r.status) + '">' + esc(r.status) + '</span> <b>' + esc(rp(r.total)) + '</b></div>' +
+      (r.verif ? '<div class="small">Dikonfirmasi: ' + esc(r.verif) + '</div>' : '') +
+      (!paid ? '<div class="small">Cek bukti transfer di HP peserta atau mutasi rekening, atau terima pembayaran di tempat.</div><div class="acts"><button class="okb" type="button" id="vOk">Tandai lunas</button></div>'
+             : '<div class="acts"><button class="badb" type="button" id="vNo">Batalkan lunas</button></div>') + '</div>' : '') +
     '<div class="acts">' +
       (r.hadir ? '<button class="sec" id="undo" type="button">Batalkan check-in</button>'
         : paid ? '<button class="pri" id="ci" type="button">Tandai hadir (check-in)</button>'
-        : '<button class="pri" id="vci" type="button">Bayar di tempat / lunas &amp; check-in</button>') +
+        : '<button class="pri" id="vci" type="button">Lunas &amp; check-in</button>') +
     '</div>';
   const b = id => $(id);
   const run = async (btn, fn) => { btn.disabled = true; try { await fn() } catch (e) { show({ state: 'bad', msg: e.message }) } };
-  if (b('lb')) b('lb').onclick = () => run(b('lb'), async () => {
-    const d = await call('lihatBukti', PIN, r.id); b('lb').hidden = true;
-    if (!d) return b('bkt').textContent = 'File bukti tidak ditemukan di Drive.';
-    if (/^image\//.test(d.type)) { const im = new Image(); im.alt = 'Bukti transfer ' + r.anak; im.src = 'data:' + d.type + ';base64,' + d.data; b('bkt').appendChild(im); }
-    else { const bin = atob(d.data), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
-      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([u], { type: d.type })); a.target = '_blank'; a.className = 'btn sec'; a.textContent = 'Buka PDF bukti transfer'; b('bkt').appendChild(a); }
-  });
   if (b('vOk')) b('vOk').onclick = () => run(b('vOk'), async () => { const n = await call('verifikasi', PIN, r.id, true, PETUGAS); show({ r: n }); refresh(true); });
   if (b('vNo')) b('vNo').onclick = () => run(b('vNo'), async () => { const n = await call('verifikasi', PIN, r.id, false, PETUGAS); show({ r: n }); refresh(true); });
   if (b('vci')) b('vci').onclick = () => run(b('vci'), async () => { await call('verifikasi', PIN, r.id, true, PETUGAS); const n = await call('checkin', PIN, r.id, PETUGAS); log(n); show({ r: n, just: !n.sudah }); });
   if (b('ci')) b('ci').onclick = () => run(b('ci'), async () => { const n = await call('checkin', PIN, r.id, PETUGAS); if (n.perluBayar) return show({ r: n }); if (!n.sudah) log(n); show({ r: n, just: !n.sudah }); });
   if (b('undo')) b('undo').onclick = () => run(b('undo'), async () => { const n = await call('batalCheckin', PIN, r.id); show({ r: n }); refresh(true); });
 }
-function log(r) { const li = document.createElement('li'); li.textContent = jm(r.hadir) + ' · ' + r.anak + ' (' + r.id + ')'; $('log').prepend(li); refresh(true); }
+function log(r) { const li = document.createElement('li'); li.textContent = jm(r.hadir) + ' · ' + (r.anak || []).map(k => k.nama).join(', ') + ' (' + r.jumlah + ' anak · ' + r.id + ')'; $('log').prepend(li); refresh(true); }
 
 /* ---------- daftar peserta ---------- */
 async function refresh(quiet) {
@@ -341,15 +336,19 @@ async function refresh(quiet) {
 }
 function renderList() {
   const q = $('q').value.trim().toLowerCase(), f = $('qf').value, d = $('qd').value;
-  const day = all.filter(p => !d || p.tgl === d), h = day.filter(p => p.hadir).length;
-  $('sD').textContent = d ? (label(d).split(',')[1] || label(d)).replace(/ 2026$/, '') : 'Semua'; $('sT').textContent = day.length; $('sH').textContent = h;
-  $('sW').textContent = day.filter(p => p.status === 'Menunggu verifikasi').length;
-  $('bar').style.width = (day.length ? h / day.length * 100 : 0) + '%';
-  const ok = p => !f || (f === 'y' && p.hadir) || (f === 'n' && !p.hadir) || (f === 'tunggu' && p.status === 'Menunggu verifikasi') || (f === 'lunas' && p.status === 'Lunas');
-  const rs = day.filter(p => ok(p) && (!q || [p.anak, p.pend, p.id, p.hp, p.alamat].join(' ').toLowerCase().includes(q)))
-    .sort((a, b) => (b.hadir || 0) - (a.hadir || 0) || String(a.anak).localeCompare(b.anak));
-  $('tbl').innerHTML = rs.length ? '<table><thead><tr><th>Anak</th><th>Pendamping</th><th>Tanggal</th><th>Bayar</th><th>Hadir</th><th></th></tr></thead><tbody>' +
-    rs.map(p => '<tr><td data-l="Anak"><b>' + esc(p.anak) + '</b>' + (p.umur ? ' <span class="small">' + esc(p.umur) + ' th</span>' : '') + '<div class="small">' + esc(p.id) + '</div></td><td data-l="Pendamping">' + esc(p.pend) + '</td><td data-l="Tanggal">' + esc(String(p.label).replace(/ 2026$/, '')) + '</td>' +
+  const sumA = a => a.reduce((s, p) => s + (p.jumlah || 1), 0);
+  const day = all.filter(p => !d || p.tgl === d), tot = sumA(day), hadir = sumA(day.filter(p => p.hadir));
+  const kq = d ? (HARI.find(h => h.tgl === d) || {}).kuota : 0;
+  $('sD').textContent = d ? (label(d).split(',')[1] || label(d)).replace(/ 2026$/, '') : 'Semua'; $('sT').textContent = tot + (kq ? '/' + kq : ''); $('sH').textContent = hadir;
+  $('sW').textContent = day.filter(p => p.status === 'Belum bayar').length;
+  $('bar').style.width = (tot ? hadir / tot * 100 : 0) + '%';
+  const ok = p => !f || (f === 'y' && p.hadir) || (f === 'n' && !p.hadir) || (f === 'tunggu' && p.status === 'Belum bayar') || (f === 'lunas' && p.status === 'Lunas');
+  const nm = p => (p.anak || []).map(k => k.nama).join(', ');
+  const rs = day.filter(p => ok(p) && (!q || [nm(p), p.ayah, p.ibu, p.id, p.hp, p.alamat].join(' ').toLowerCase().includes(q)))
+    .sort((a, b) => (b.hadir || 0) - (a.hadir || 0) || nm(a).localeCompare(nm(b)));
+  $('tbl').innerHTML = rs.length ? '<table><thead><tr><th>Anak</th><th>Orang tua</th><th>Tanggal</th><th>Bayar</th><th>Hadir</th><th></th></tr></thead><tbody>' +
+    rs.map(p => '<tr><td data-l="Anak"><b>' + (p.anak || []).map(k => esc(k.nama) + (k.umur ? ' <span class="small">' + esc(k.umur) + ' th</span>' : '')).join('<br>') + '</b><div class="small">' + esc(p.jumlah) + ' anak · ' + esc(p.id) + '</div></td>' +
+      '<td data-l="Orang tua">' + [p.ayah ? 'Ayah: ' + esc(p.ayah) : '', p.ibu ? 'Ibu: ' + esc(p.ibu) : ''].filter(Boolean).join('<br>') + '</td><td data-l="Tanggal">' + esc(String(p.label).replace(/ 2026$/, '')) + '</td>' +
       '<td data-l="Bayar"><span class="st ' + stCls(p.status) + '">' + esc(p.status) + '</span></td>' +
       '<td data-l="Hadir">' + (p.hadir ? '<span class="y">' + esc(jm(p.hadir)) + '</span>' : '<span class="n">Belum</span>') + '</td><td><button class="sec" type="button" data-id="' + esc(p.id) + '">Buka</button></td></tr>').join('') + '</tbody></table>'
     : '<div class="empty">' + (all.length ? 'Tidak ada yang cocok.' : 'Belum ada pendaftar.') + '</div>';
