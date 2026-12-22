@@ -309,6 +309,7 @@ $('f').addEventListener('submit', async e => {
 const sisaTeks = s => s === null ? '' : s <= 0 ? 'Kuota penuh' : 'Sisa ' + s + ' anak';
 if (/Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly|Line\//i.test(navigator.userAgent)) $('inapp').hidden = false;
 function init() {
+  $('lead').textContent = $('lead').textContent.replace(/sampai \d+ anak/, 'sampai ' + CFG.maksAnak + ' anak');
   $('evNama').textContent = CFG.nama; $('evSub').textContent = CFG.subjudul || ''; $('evTag').textContent = CFG.tagline || '';
   $('evInfo').textContent = CFG.info.split(' · ')[0] + (CFG.waktu ? ' · Pukul ' + CFG.waktu : '');
   $('evTempat').textContent = CFG.tempat ? 'Tempat: ' + CFG.tempat : '';
@@ -322,7 +323,7 @@ function init() {
   });
   if (CFG.undangan) {
     $('tag').hidden = false;
-    $('lead').textContent = 'Pendaftaran tamu undangan. Satu pendaftaran untuk satu keluarga: sampai 5 anak bersama ayah dan/atau ibu. Tidak ada biaya.';
+    $('lead').textContent = 'Pendaftaran tamu undangan. Satu pendaftaran untuk satu keluarga: sampai ' + CFG.maksAnak + ' anak bersama ayah dan/atau ibu. Tidak ada biaya.';
   } else {
     $('pay').hidden = false;
     $('rekList').innerHTML = CFG.rekening.map(r => '<div class="rek"><div><div class="small">' + esc(r.bank) + ' · a.n. ' + esc(r.nama) + '</div><div class="no">' + esc(r.nomor) + '</div></div><button class="sec" type="button" data-no="' + esc(r.nomor) + '">Salin</button></div>').join('');
