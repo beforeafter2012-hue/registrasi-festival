@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pendaftaran</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ind:#3a2ee0;--indk:#2a20b8;--lime:#c6f03a;--ink:#17153a;--mute:#5d5a80;--soft:#f2f1ff;--line:#dcdaf3;--bad:#b3203b;--ok:#2f7d12;--warn:#9a5b00}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.55 "Plus Jakarta Sans",system-ui,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding-left:clamp(16px,4vw,32px);padding-right:clamp(16px,4vw,32px)}
+header{background:var(--ind);color:#fff;padding:28px 0 24px}
+header h1{font-size:clamp(30px,6vw,54px);line-height:1.05;margin:0;font-weight:800}
+header p{margin:8px 0 0;color:#dcd9ff}
+.tag{display:inline-block;background:var(--lime);color:var(--ink);font-size:13px;font-weight:700;border-radius:99px;padding:3px 10px;margin-bottom:10px}
+main{padding:28px 0 48px}
+.grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(20px,4vw,44px);align-items:start}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+h2{font-size:clamp(24px,4vw,32px);line-height:1.1;margin:0}
+h3{font-size:19px;margin:0}
+.lead{color:var(--mute);margin:8px 0 18px}
+form{display:grid;gap:16px}
+label{display:grid;gap:6px;font-weight:600;font-size:15px}
+input,select,textarea,button{font:inherit;font-size:16px}
+input,select,textarea{width:100%;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:#fff;color:var(--ink);min-height:48px}
+textarea{min-height:84px;resize:vertical}
+input:focus,select:focus,textarea:focus{border-color:var(--ind);outline:none}
+:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+@media(max-width:520px){.row2{grid-template-columns:minmax(0,1fr)}}
+button,.btn{cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:10px 18px;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.pri{background:var(--ind);color:#fff}.pri:hover{background:var(--indk)}button:disabled{opacity:.6;cursor:wait}
+.lim{background:var(--lime);color:var(--ink)}
+.sec{background:var(--soft);color:var(--ink);border:1.5px solid var(--line)}
+.err{color:var(--bad);font-size:15px;min-height:1.2em;margin:0}
+.small{font-size:14px;color:var(--mute)}
+[hidden]{display:none!important}
+.muat{background:var(--soft);border-radius:14px;padding:14px 16px;margin-bottom:20px;font-weight:600}
+.muat.gagal{background:#fdecef;color:var(--bad)}
+.muat .sec{margin-left:6px}
+</style>
+</head>
+<body>
+<header><div class="wrap"><span class="tag" id="tag" hidden>Link undangan</span><h1 id="evNama">Memuat…</h1><p id="evSub" style="color:#fff;font-weight:700;font-size:clamp(17px,2.4vw,21px);margin-top:6px"></p><p id="evTag" style="margin-top:2px"></p><p id="evInfo" style="margin-top:12px;color:#fff;font-weight:600"></p><p id="evTempat" style="margin-top:2px"></p></div></header>
+
+<style>
+fieldset{border:0;padding:0;margin:0;display:grid;gap:8px;min-width:0}
+legend{font-weight:700;font-size:16px;margin-bottom:6px;padding:0}
+.grp{border:1.5px solid var(--line);border-radius:18px;padding:16px;display:grid;gap:12px}
+.kid{display:grid;grid-template-columns:28px minmax(0,1fr) 150px 44px;gap:8px;align-items:center}
+.kid .no{width:28px;height:28px;border-radius:99px;background:var(--soft);color:var(--ind);font-weight:800;font-size:14px;display:grid;place-items:center}
+.kid .del{background:none;border:1.5px solid var(--line);color:var(--mute);padding:0;width:44px;font-size:20px;line-height:1}
+.kid .del:hover{color:var(--bad);border-color:var(--bad)}
+@media(max-width:520px){.kid{grid-template-columns:28px minmax(0,1fr) 44px}.kid select{grid-column:2/3}}
+.addKid{justify-self:start}
+.days{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.day{position:relative;border:2px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;display:grid;gap:2px;font-weight:700}
+.day input{position:absolute;opacity:0;top:0;right:0;bottom:0;left:0;min-height:0;cursor:pointer}
+.day.on{border-color:var(--ind);background:var(--soft)}
+.day.on::after{content:"✓";position:absolute;right:12px;top:10px;color:var(--ind);font-weight:800}
+.day.fokus{outline:3px solid var(--lime);outline-offset:2px}
+.day.off{opacity:.5;cursor:not-allowed}
+.day span{font-weight:400;font-size:14px;color:var(--mute)}
+.day .sisa{font-weight:700;color:var(--ind)}
+.day.off .sisa{color:var(--bad)}
+.inapp{background:#fff1d6;color:#5a3a00;border-radius:12px;padding:12px 14px;font-size:15px;margin-bottom:14px}
+.pay{border:2px solid var(--ind);border-radius:18px;padding:16px;display:grid;gap:12px}
+.total{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.total b{font-size:clamp(26px,4vw,32px);color:var(--ind);line-height:1}
+.rek{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--soft);border-radius:12px;padding:10px 12px;flex-wrap:wrap}
+.rek .no{font-size:19px;font-weight:800;overflow-wrap:anywhere}
+.rek button{min-height:40px;padding:6px 12px;font-size:14px}
+</style>
+<main class="wrap">
+  <div id="muat" class="muat" role="status">Memuat formulir…</div>
+  <div class="grid">
+    <div id="formCol">
+      <h2>Formulir pendaftaran</h2>
+      <p class="lead" id="lead">Satu pendaftaran untuk satu keluarga: sampai 5 anak bersama ayah dan/atau ibu. Pilih tanggal, lalu tiket QR langsung muncul.</p>
+      <div class="inapp" id="inapp" hidden>Kamu membuka formulir ini dari dalam aplikasi (Instagram/Facebook/TikTok). Kalau ada yang tidak berfungsi, ketuk menu <b>⋮</b> atau <b>…</b> lalu pilih <b>Buka di browser</b> (Chrome/Safari).</div>
+      <form id="f" novalidate>
+        <fieldset class="grp">
+          <legend>Data anak</legend>
+          <div id="kids" style="display:grid;gap:10px"></div>
+          <button class="sec addKid" type="button" id="addKid">+ Tambah anak</button>
+          <div class="small" id="kidNote"></div>
+        </fieldset>
+
+        <fieldset class="grp">
+          <legend>Orang tua pendamping</legend>
+          <div class="row2">
+            <label>Nama ayah<input id="ayah" maxlength="80" autocomplete="off" placeholder="Kosongkan jika tidak ikut"></label>
+            <label>Nama ibu<input id="ibu" maxlength="80" autocomplete="off" placeholder="Kosongkan jika tidak ikut"></label>
+          </div>
+          <div class="small">Isi minimal salah satu.</div>
+          <label>Nomor HP / WhatsApp<input id="hp" required inputmode="tel" autocomplete="tel" placeholder="08xx xxxx xxxx" maxlength="20"></label>
+          <label>Alamat<textarea id="alamat" required maxlength="200" autocomplete="street-address" placeholder="Jalan, kelurahan, kecamatan, kota"></textarea></label>
+        </fieldset>
+
+        <fieldset>
+          <legend>Pilih tanggal kegiatan</legend>
+          <div class="days" id="days"></div>
+          <div class="small" id="dayNote"></div>
+        </fieldset>
+
+        <div class="pay" id="pay" hidden>
+          <div class="total"><h3>Biaya tiket</h3><b id="total">Rp0</b></div>
+          <div class="small" id="hitung"></div>
+          <div id="rekList" style="display:grid;gap:8px"></div>
+          <div class="small">Simpan bukti transfer untuk ditunjukkan ke panitia saat registrasi ulang. Pembayaran juga bisa dilakukan di lokasi.</div>
+        </div>
+
+        <p class="err" id="err" role="alert"></p>
+        <div><button class="pri" type="submit" id="btn" disabled>Daftar &amp; buat tiket</button></div>
+      </form>
+    </div>
+
+<style>
+.box{background:var(--soft);border-radius:22px;padding:clamp(16px,3vw,26px);display:grid;gap:14px;justify-items:center;text-align:center}
+.box>img{width:100%;max-width:380px;border-radius:16px;box-shadow:0 10px 30px rgba(30,20,120,.18);background:#fff}
+.box.demo>img{opacity:.5}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.note{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;font-size:15px;text-align:left;width:100%}
+.st{display:inline-block;font-weight:800;border-radius:99px;padding:4px 12px;font-size:14px}
+.st.Lunas,.st.Undangan{background:#e5f6d3;color:var(--ok)}.st.Belum{background:#fff1d6;color:var(--warn)}
+</style>
+    <div class="box demo" id="box" aria-live="polite">
+      <img id="img" alt="Tiket dengan QR code">
+      <div id="msg"><b>Tiketmu akan muncul di sini</b><div class="small">Gambar di atas hanya contoh.</div></div>
+      <div id="stBox" hidden></div>
+      <div class="acts" id="acts" hidden>
+        <button class="lim" id="save" type="button">Simpan tiket (PNG)</button>
+        <a class="btn sec" id="link" target="_blank" rel="noopener">Buka link tiket</a>
+      </div>
+      <div class="note" id="tip" hidden><b>Penting:</b> simpan gambar tiket (tekan lama lalu "Simpan gambar", atau screenshot) dan bookmark link tiket. Satu QR berlaku untuk semua anak di tiket ini.</div>
+    </div>
+  </div>
+</main>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script>
+{
+const $ = i => document.getElementById(i);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const rp = n => 'Rp' + Number(n || 0).toLocaleString('id-ID');
+/* Formulir ini memanggil Web App Apps Script (URL di config.js). Data tetap masuk ke Google Sheet. */
+const API = String(window.API_URL_DEFAULT || '').trim();
+async function call(fn, ...args) {
+  let teks;
+  try {
+    const res = await fetch(API, { method: 'POST', body: JSON.stringify({ fn: fn, args: args }), redirect: 'follow' });
+    teks = await res.text();
+  } catch (e) { throw new Error('Tidak bisa terhubung. Periksa koneksi internet.'); }
+  let j; try { j = JSON.parse(teks); } catch (e) { throw new Error('Server pendaftaran belum siap.'); }
+  if (!j.ok) throw new Error(String(j.error || 'Gagal.').replace(/^(Error|Exception):\s*/, ''));
+  return j.data;
+}
+const Q = new URLSearchParams(location.search);
+let CFG = null;
+let last = null;
+
+/* ---------- data anak: 1 sampai MAKS_ANAK baris ---------- */
+const umurOpt = () => { let s = '<option value="">Umur</option>'; for (let n = CFG.umurMin; n <= CFG.umurMax; n++) s += '<option value="' + n + '">' + n + ' tahun</option>'; return s; };
+function kidRows() { return Array.prototype.slice.call(document.querySelectorAll('#kids .kid')); }
+function renumber() {
+  const rows = kidRows();
+  rows.forEach((r, i) => { r.querySelector('.no').textContent = i + 1; r.querySelector('input').setAttribute('aria-label', 'Nama anak ke-' + (i + 1)); r.querySelector('select').setAttribute('aria-label', 'Umur anak ke-' + (i + 1)); r.querySelector('.del').hidden = rows.length === 1; });
+  $('addKid').hidden = rows.length >= CFG.maksAnak;
+  $('kidNote').textContent = rows.length >= CFG.maksAnak ? 'Maksimal ' + CFG.maksAnak + ' anak per pendaftaran.' : 'Umur ' + CFG.umurMin + '–' + CFG.umurMax + ' tahun. Bisa sampai ' + CFG.maksAnak + ' anak.';
+  hitung(); tandaiHari();
+}
+function addKid(focus) {
+  if (kidRows().length >= CFG.maksAnak) return;
+  const d = document.createElement('div'); d.className = 'kid';
+  d.innerHTML = '<span class="no"></span><input maxlength="60" autocomplete="off" placeholder="Nama anak"><select>' + umurOpt() + '</select><button class="del" type="button" title="Hapus anak ini">×</button>';
+  d.querySelector('.del').onclick = () => { d.remove(); renumber(); };
+  $('kids').appendChild(d); renumber();
+  if (focus) d.querySelector('input').focus();
+}
+$('addKid').onclick = () => addKid(true);
+const jumlahAnak = () => Math.max(1, kidRows().length);
+
+function hitung() {
+  if (CFG.undangan) return;
+  const j = jumlahAnak();
+  $('total').textContent = rp(j * CFG.harga);
+  $('hitung').textContent = j + ' anak × ' + rp(CFG.harga) + '. Transfer sesuai total ke rekening di bawah.';
+}
+$('rekList').addEventListener('click', async e => {
+  const b = e.target.closest('button[data-no]'); if (!b) return;
+  try { await navigator.clipboard.writeText(b.dataset.no.replace(/\s/g, '')); b.textContent = 'Tersalin'; setTimeout(() => b.textContent = 'Salin', 1500); } catch (er) {}
+});
+
+/* ---------- pilihan tanggal + sisa kuota ---------- */
+function tandaiHari() {
+  const j = jumlahAnak();
+  document.querySelectorAll('.day').forEach(l => {
+    const i = l.querySelector('input'), sisa = l.dataset.sisa === '' ? null : Number(l.dataset.sisa);
+    const kurang = sisa !== null && sisa < j;
+    i.disabled = kurang; if (kurang && i.checked) i.checked = false;
+    l.classList.toggle('off', kurang); l.classList.toggle('on', i.checked);
+  });
+}
+
+/* ---------- tiket: QR berisi link ke halaman panitia + ID ---------- */
+function drawQR(c, x, y, size, text) {
+  const q = qrcode(0, 'M'); q.addData(text); q.make();
+  const n = q.getModuleCount(), quiet = 4, cell = size / (n + quiet * 2);
+  c.fillStyle = '#fff'; c.fillRect(x, y, size, size); c.fillStyle = '#17153a';
+  for (let r = 0; r < n; r++) for (let k = 0; k < n; k++)
+    if (q.isDark(r, k)) c.fillRect(Math.floor(x + (k + quiet) * cell), Math.floor(y + (r + quiet) * cell), Math.ceil(cell), Math.ceil(cell));
+}
+function wrap(c, t, x, y, max, lh, lines) {
+  let line = '', out = [];
+  for (const w of String(t).split(/\s+/)) { const tt = line ? line + ' ' + w : w; if (c.measureText(tt).width > max && line) { out.push(line); line = w } else line = tt }
+  out.push(line); out = out.slice(0, lines || 2); out.forEach((l, i) => c.fillText(l, x, y + i * lh)); return out.length;
+}
+async function ticket(r, demo) {
+  try { await document.fonts.load('800 40px "Plus Jakarta Sans"'); await document.fonts.load('600 20px "Plus Jakarta Sans"') } catch (e) {}
+  const kids = r.anak && r.anak.length ? r.anak : [{ nama: '-', umur: '' }];
+  const ortu = [r.ayah ? 'Ayah: ' + r.ayah : '', r.ibu ? 'Ibu: ' + r.ibu : ''].filter(Boolean);
+  const W = 720, H = 1150 + kids.length * 44 + ortu.length * 30, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d');
+  const F = (w, s) => w + ' ' + s + 'px "Plus Jakarta Sans", system-ui, sans-serif';
+  c.fillStyle = '#fff'; c.fillRect(0, 0, W, H);
+  c.fillStyle = '#3a2ee0'; c.fillRect(0, 0, W, 240);
+  c.fillStyle = '#c6f03a'; c.font = F(700, 22); c.fillText(r.jenis === 'Undangan' ? 'Tiket undangan' : 'Tiket masuk', 48, 66);
+  c.fillStyle = '#fff'; c.font = F(800, 50); c.fillText(CFG.nama, 48, 126, W - 96);
+  if (CFG.subjudul) { c.fillStyle = '#dcd9ff'; c.font = F(700, 21); wrap(c, CFG.subjudul, 48, 168, W - 96, 28, 2); }
+  c.fillStyle = '#c6f03a'; c.fillRect(0, 240, W, 102);
+  c.fillStyle = '#17153a'; c.font = F(800, 30); c.fillText(r.label || '', 48, 284, W - 96);
+  if (CFG.waktu) { c.font = F(700, 22); c.fillText('Pukul ' + CFG.waktu, 48, 320, W - 96); }
+  c.fillStyle = '#5d5a80'; c.font = F(600, 20); c.fillText('Anak (' + kids.length + ')', 48, 390);
+  let y = 390;
+  kids.forEach(k => { y += 44; c.fillStyle = '#17153a'; c.font = F(800, 32); c.fillText(k.nama, 48, y, W - 220); if (k.umur) { c.fillStyle = '#5d5a80'; c.font = F(600, 22); c.textAlign = 'right'; c.fillText(k.umur + ' tahun', W - 48, y); c.textAlign = 'left'; } });
+  y += 14;
+  ortu.forEach(o => { y += 30; c.fillStyle = '#5d5a80'; c.font = F(600, 22); c.fillText(o, 48, y, W - 96); });
+  drawQR(c, (W - 440) / 2, y + 26, 440, demo ? 'CONTOH' : CFG.url + '?p=scan&id=' + r.id);
+  y += 496;
+  c.textAlign = 'center';
+  c.fillStyle = '#17153a'; c.font = F(800, 38); c.fillText(r.id, W / 2, y + 30);
+  c.fillStyle = '#5d5a80'; c.font = F(600, 20); c.fillText('Tunjukkan QR ini ke panitia saat registrasi ulang', W / 2, y + 72);
+  if (CFG.tempat) { c.fillStyle = '#17153a'; c.font = F(700, 20); wrap(c, 'Tempat: ' + CFG.tempat, W / 2, y + 118, W - 96, 28, 2); }
+  c.fillStyle = '#ebeaff'; c.fillRect(0, H - 70, W, 70);
+  c.fillStyle = '#3a2ee0'; c.font = F(700, 18); c.fillText('Berlaku untuk ' + kids.length + ' anak + orang tua pendamping · jangan dibagikan', W / 2, H - 28, W - 48);
+  return cv;
+}
+const ketStatus = {
+  'Lunas': 'Pembayaran sudah dikonfirmasi panitia. Tiket siap dipakai.',
+  'Undangan': 'Tiket undangan. Tiket siap dipakai.',
+  'Belum bayar': 'Tunjukkan bukti transfer atau bayar di lokasi saat registrasi ulang.'
+};
+function showStatus(r) {
+  $('stBox').hidden = false;
+  $('stBox').innerHTML = '<span class="st ' + esc(String(r.status).split(' ')[0]) + '">' + esc(r.status) + '</span>' +
+    '<div class="small" style="margin-top:6px">' + esc(ketStatus[r.status] || '') + (r.total ? ' Total ' + esc(rp(r.total)) + '.' : '') + '</div>';
+}
+async function show(r) {
+  const cv = await ticket(r); last = { r, cv };
+  $('img').src = cv.toDataURL('image/png'); $('img').hidden = false;
+  $('box').classList.remove('demo');
+  const nama = r.anak.map(k => k.nama).join(', ');
+  $('msg').innerHTML = '<b>' + (CFG.tiket ? 'Tiket ' : 'Pendaftaran berhasil untuk ') + esc(nama) + '</b>' +
+    '<div class="small">' + esc(r.label) + ' · ID ' + esc(r.id) + '</div>';
+  $('link').href = CFG.halaman + '?id=' + encodeURIComponent(r.id);
+  $('link').hidden = !!CFG.tiket;
+  $('acts').hidden = false; $('tip').hidden = false;
+  showStatus(r);
+  if (innerWidth < 820) $('box').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+$('save').onclick = () => {
+  if (!last) return;
+  const a = document.createElement('a');
+  a.href = last.cv.toDataURL('image/png'); a.download = 'tiket-' + last.r.id + '.png';
+  document.body.appendChild(a); a.click(); a.remove();
+};
+
+/* ---------- kirim formulir ---------- */
+const normHp = w => w.replace(/\D/g, '').replace(/^62/, '0');
+$('f').addEventListener('submit', async e => {
+  e.preventDefault();
+  const tgl = (document.querySelector('input[name=tgl]:checked') || {}).value || '';
+  const anak = kidRows().map(r => ({ nama: r.querySelector('input').value.trim(), umur: r.querySelector('select').value }));
+  const d = { anak, ayah: $('ayah').value.trim(), ibu: $('ibu').value.trim(), hp: $('hp').value.trim(), alamat: $('alamat').value.trim(), tgl };
+  if (CFG.undangan) d.undangan = CFG.kodeUndangan;
+  let err = '';
+  anak.forEach((k, i) => { if (!err && k.nama.length < 2) err = 'Isi nama anak ke-' + (i + 1) + '.'; else if (!err && !k.umur) err = 'Pilih umur ' + (k.nama || 'anak ke-' + (i + 1)) + '.'; });
+  if (!err) err = (d.ayah.length < 3 && d.ibu.length < 3) ? 'Isi nama ayah atau ibu (minimal salah satu).'
+    : normHp(d.hp).length < 9 ? 'Nomor HP belum benar.'
+    : d.alamat.length < 5 ? 'Alamat wajib diisi.'
+    : !tgl ? 'Pilih tanggal kegiatan.' : '';
+  $('err').textContent = err; if (err) return;
+  $('btn').disabled = true; $('btn').textContent = 'Menyimpan…';
+  try {
+    const res = await call('daftar', d);
+    if (res.dup) { $('err').textContent = res.pesan; }
+    else {
+      const h = CFG.hari.find(x => x.tgl === res.tgl);
+      if (h && h.sisa !== null) { h.sisa = Math.max(0, h.sisa - res.jumlah); const l = document.querySelector('.day input[value="' + res.tgl + '"]'); if (l) { l.parentNode.dataset.sisa = h.sisa; l.parentNode.querySelector('.sisa').textContent = sisaTeks(h.sisa); } }
+      $('kids').innerHTML = ''; addKid(false);
+      show(res);
+    }
+  } catch (er) { $('err').textContent = (er.message || 'Gagal menyimpan.') + ' Coba lagi.'; }
+  $('btn').disabled = false; $('btn').textContent = 'Daftar & buat tiket';
+});
+
+/* ---------- mulai ---------- */
+const sisaTeks = s => s === null ? '' : s <= 0 ? 'Kuota penuh' : 'Sisa ' + s + ' anak';
+if (/Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly|Line\//i.test(navigator.userAgent)) $('inapp').hidden = false;
+function init() {
+  $('evNama').textContent = CFG.nama; $('evSub').textContent = CFG.subjudul || ''; $('evTag').textContent = CFG.tagline || '';
+  $('evInfo').textContent = CFG.info.split(' · ')[0] + (CFG.waktu ? ' · Pukul ' + CFG.waktu : '');
+  $('evTempat').textContent = CFG.tempat ? 'Tempat: ' + CFG.tempat : '';
+  document.title = 'Pendaftaran · ' + CFG.nama + (CFG.subjudul ? ' – ' + CFG.subjudul : '');
+  $('days').innerHTML = CFG.hari.map(h => '<label class="day" data-sisa="' + (h.sisa === null ? '' : esc(h.sisa)) + '"><input type="radio" name="tgl" value="' + esc(h.tgl) + '"' + (CFG.hari.length === 1 && h.sisa !== 0 ? ' checked' : '') + '>' +
+    esc(h.label) + '<span>' + (CFG.waktu ? 'Pukul ' + esc(CFG.waktu) + ' · ' : '') + (h.jenis === 'undangan' ? 'Khusus undangan' : esc(rp(CFG.harga)) + '/anak') + '</span><span class="sisa">' + esc(sisaTeks(h.sisa)) + '</span></label>').join('');
+  document.querySelectorAll('.day input').forEach(i => {
+    i.addEventListener('change', tandaiHari);
+    i.addEventListener('focus', () => i.parentNode.classList.add('fokus'));
+    i.addEventListener('blur', () => i.parentNode.classList.remove('fokus'));
+  });
+  if (CFG.undangan) {
+    $('tag').hidden = false;
+    $('lead').textContent = 'Pendaftaran tamu undangan. Satu pendaftaran untuk satu keluarga: sampai 5 anak bersama ayah dan/atau ibu. Tidak ada biaya.';
+  } else {
+    $('pay').hidden = false;
+    $('rekList').innerHTML = CFG.rekening.map(r => '<div class="rek"><div><div class="small">' + esc(r.bank) + ' · a.n. ' + esc(r.nama) + '</div><div class="no">' + esc(r.nomor) + '</div></div><button class="sec" type="button" data-no="' + esc(r.nomor) + '">Salin</button></div>').join('');
+    $('dayNote').textContent = CFG.hariUndangan.length ? CFG.hariUndangan.join(', ') + ' khusus tamu undangan.' : '';
+    if (CFG.kodeUndangan) $('err').textContent = 'Kode undangan tidak berlaku. Ini formulir untuk umum.';
+  }
+  addKid(false);
+  $('btn').disabled = false;
+  if (CFG.tiket) {
+    $('formCol').hidden = true; $('img').hidden = true;
+    $('formCol').parentElement.style.gridTemplateColumns = 'minmax(0,1fr)';
+    Object.assign($('box').style, { maxWidth: '520px', margin: '0 auto', width: '100%' });
+    $('msg').innerHTML = '<b>Memuat tiket…</b>';
+    call('tiket', CFG.tiket)
+      .then(r => r ? show(r) : ($('msg').innerHTML = '<b>Tiket tidak ditemukan.</b><div class="small">Periksa kembali link tiketmu.</div>'))
+      .catch(() => $('msg').innerHTML = '<b>Gagal memuat tiket.</b> Muat ulang halaman.');
+  } else {
+    const h = CFG.hari[0] || {};
+    ticket({ anak: [{ nama: 'Nama Anak', umur: 7 }, { nama: 'Nama Adik', umur: 5 }], ayah: 'Nama Ayah', ibu: 'Nama Ibu', id: CFG.kode + '-XXXXXX', label: h.label, jenis: CFG.undangan ? 'Undangan' : 'Umum' }, true).then(cv => { if (!last) $('img').src = cv.toDataURL('image/png') });
+  }
+}
+async function mulai() {
+  $('btn').disabled = true;
+  try {
+    if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(API)) throw new Error('Alamat server belum diisi di config.js.');
+    const kode = String(Q.get('undangan') || '').slice(0, 60);
+    const data = await call('info', kode);
+    CFG = Object.assign(data, {
+      url: API,
+      halaman: location.origin + location.pathname,
+      tiket: String(Q.get('id') || '').toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 20),
+      kodeUndangan: kode
+    });
+    $('muat').hidden = true;
+    init();
+  } catch (e) {
+    $('muat').innerHTML = '<b>Formulir belum bisa dimuat.</b> ' + esc(e.message || '') + ' <button class="sec" type="button" id="ulang">Coba lagi</button>';
+    $('muat').classList.add('gagal');
+    $('ulang').onclick = () => { $('muat').classList.remove('gagal'); $('muat').innerHTML = 'Memuat formulir…'; mulai(); };
+  }
+}
+mulai();
+}
+</script>
+</body>
+</html>
